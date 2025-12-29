@@ -1,0 +1,77 @@
+# Common Application Configuration
+# Lesson 94 - Managing Environments with Spring Profiles:
+# "In this file, we will only include the settings that are common across different
+# environments, like our application name."
+#
+# Environment-specific settings are in application-dev.yaml and application-prod.yaml
+
+spring:
+  application:
+    name: store-api
+
+  # Active profile - set via SPRING_PROFILES_ACTIVE environment variable
+  # Lesson 94: "Now that we have different profiles, we have to specify the active profile."
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  # JPA/Hibernate Configuration - common settings
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Flyway Database Migration
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+  # Thymeleaf Configuration
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+
+  # JWT Configuration (Lesson 64 - Externalizing JWT Configuration)
+  # "For our JSON web tokens, we are reading the secret from an environment variable,
+  # which is fine because we are going to have different environment variables in
+  # different environments."
+  jwt:
+    # Base64-encoded secret key (must be at least 256 bits for HS256)
+    secret: ${JWT_SECRET:dGhpcy1pcy1hLXZlcnktbG9uZy1zZWNyZXQta2V5LWZvci1kZXZlbG9wbWVudC1vbmx5LWRvLW5vdC11c2UtaW4tcHJvZHVjdGlvbg==}
+    # Access token expiration in seconds: 5 minutes (lesson 63)
+    access-token-expiration: ${JWT_ACCESS_EXPIRATION:300}
+    # Refresh token expiration in seconds: 7 days (lesson 62)
+    refresh-token-expiration: ${JWT_REFRESH_EXPIRATION:604800}
+
+# Server Configuration
+# Lesson 97: Railway uses PORT environment variable
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# Legacy JWT config (backwards compatibility)
+jwt:
+  secret: ${JWT_SECRET:dGhpcy1pcy1hLXZlcnktbG9uZy1zZWNyZXQta2V5LWZvci1kZXZlbG9wbWVudC1vbmx5LWRvLW5vdC11c2UtaW4tcHJvZHVjdGlvbg==}
+  expiration: ${JWT_EXPIRATION:86400000}
+
+# Stripe Configuration (Lesson 83-90)
+# "Again, we are relying on environment variables, which is totally fine."
+stripe:
+  api-key: ${STRIPE_API_KEY:}
+  # Lesson 87: "The secret is not the secret we defined earlier. It is a different
+  # secret specifically for webhooks."
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+  # Currency for payments (lesson 84)
+  currency: ${STRIPE_CURRENCY:usd}
+
+# API Documentation
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha

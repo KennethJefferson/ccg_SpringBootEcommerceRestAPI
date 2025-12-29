@@ -1,0 +1,62 @@
+# Production Environment Configuration
+# Lesson 94 - Managing Environments with Spring Profiles:
+# "Now lets go to our application prod file."
+
+spring:
+  # MySQL Database Configuration for Production (Railway)
+  # Lesson 94: "For data source, we should read the URL from an environment variable."
+  # Lesson 93: "Later we will use MySQL URL to allow our Spring Boot application
+  # talk to this database."
+  datasource:
+    # Lesson 94: Railway provides MYSQL_URL or SPRING_DATASOURCE_URL
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}}
+    # Lesson 94: "We dont want to include username and password here because
+    # theyre going to be included in this URL. And also, another reason we dont
+    # want to include the username and password here is because this file is
+    # going to be committed to our git repository. So, we shouldnt include
+    # production passwords in this file."
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 300000
+      connection-timeout: 20000
+
+  # JPA Configuration for Production
+  # Lesson 94: "We should remove JPA settings" (logging-related ones)
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+  # Thymeleaf - Enable caching in production
+  thymeleaf:
+    cache: true
+
+# Website URL for Production
+# Lesson 94: "We change our website URL to the URL of our live website."
+website-url: ${WEBSITE_URL:https://mystore.com}
+
+# Production Logging - Less verbose
+logging:
+  level:
+    root: WARN
+    com.store.api: INFO
+    org.springframework.web: WARN
+    org.hibernate.SQL: WARN
+
+# Production JWT settings (longer expiration)
+jwt:
+  expiration: 86400000  # 24 hours for production
+
+# Server Configuration for Production
+# Lesson 97: Railway sets the PORT environment variable
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never

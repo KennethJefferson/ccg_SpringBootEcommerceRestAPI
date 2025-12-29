@@ -1,0 +1,40 @@
+# Development Environment Configuration
+# Lesson 94 - Managing Environments with Spring Profiles:
+# "In this file, we will add all the settings that are specific to our development environment."
+
+spring:
+  # MySQL Database Configuration for Development
+  # Lesson 94: "We keep the data source"
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:store_api}?createDatabaseIfNotExist=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # JPA Configuration for Development
+  # Lesson 94: "Logging SQL statements is something we should do only in our
+  # development environment because it can have extra overhead on our production servers."
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+
+  # Thymeleaf - Disable caching for development
+  thymeleaf:
+    cache: false
+
+# Website URL for Development
+# Lesson 94: "Our website URL is going to be different in each environment."
+website-url: http://localhost:8080
+
+# Development Logging - More verbose
+logging:
+  level:
+    com.store.api: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+# Development-specific JWT settings (shorter expiration for testing)
+jwt:
+  expiration: 3600000  # 1 hour for development
